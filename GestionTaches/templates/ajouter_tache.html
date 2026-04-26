@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter une tâche — TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:         #07090d;
+            --surface:    #0f1318;
+            --surface-2:  #161b22;
+            --border:     #1e2530;
+            --border-2:   #2a3344;
+            --accent:     #00d9a3;
+            --accent-dim: rgba(0,217,163,.12);
+            --accent-mid: rgba(0,217,163,.25);
+            --text:       #dce6f0;
+            --muted:      #5a6a7e;
+            --danger:     #f06060;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            font-family: 'Epilogue', sans-serif;
+            color: var(--text);
+            display: flex;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(ellipse 50% 60% at 75% 20%, rgba(0,217,163,.05) 0%, transparent 65%),
+                radial-gradient(ellipse 40% 50% at 15% 80%, rgba(0,90,200,.04) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        /* ─── Sidebar (same as dashboard) ─── */
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 28px 0;
+            position: sticky;
+            top: 0;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 22px 30px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .brand-mark {
+            width: 34px; height: 34px;
+            background: var(--accent-dim);
+            border: 1px solid var(--accent-mid);
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .brand-mark svg { width: 16px; height: 16px; stroke: var(--accent); }
+
+        .brand-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .nav-label {
+            font-size: .68rem;
+            font-weight: 500;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 0 22px;
+            margin-bottom: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 22px;
+            font-size: .875rem;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color .2s, background .2s;
+            position: relative;
+        }
+
+        .nav-item svg { width: 15px; height: 15px; stroke: currentColor; flex-shrink: 0; }
+
+        .nav-item:hover { color: var(--text); background: var(--surface-2); }
+
+        .nav-item.active {
+            color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 4px; bottom: 4px;
+            width: 3px;
+            background: var(--accent);
+            border-radius: 0 3px 3px 0;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 20px 22px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-logout {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 12px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--muted);
+            font-family: 'Epilogue', sans-serif;
+            font-size: .85rem;
+            text-decoration: none;
+            width: 100%;
+            cursor: pointer;
+            transition: color .2s, border-color .2s, background .2s;
+        }
+
+        .btn-logout svg { width: 14px; height: 14px; stroke: currentColor; }
+
+        .btn-logout:hover {
+            color: var(--danger);
+            border-color: rgba(240,96,96,.3);
+            background: rgba(240,96,96,.06);
+        }
+
+        /* ─── Main ─── */
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            padding: 60px 48px;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 520px;
+            animation: up .4s ease both;
+        }
+
+        @keyframes up {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .82rem;
+            color: var(--muted);
+            text-decoration: none;
+            margin-bottom: 32px;
+            transition: color .2s;
+        }
+
+        .back-link svg { width: 14px; height: 14px; stroke: currentColor; }
+        .back-link:hover { color: var(--text); }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -.03em;
+            margin-bottom: 8px;
+        }
+
+        .sub {
+            font-size: .875rem;
+            font-weight: 300;
+            color: var(--muted);
+            margin-bottom: 36px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px 32px;
+        }
+
+        /* Fields */
+        .field { margin-bottom: 22px; }
+
+        label {
+            display: block;
+            font-size: .72rem;
+            font-weight: 500;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'Epilogue', sans-serif;
+            font-size: .9rem;
+            font-weight: 300;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        input[type="text"] { padding: 11px 14px; }
+        textarea { padding: 11px 14px; resize: vertical; min-height: 90px; }
+        select { padding: 11px 14px; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6a7e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+
+        input::placeholder,
+        textarea::placeholder { color: var(--muted); opacity: .55; }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+
+        /* Helper */
+        .hint {
+            font-size: .76rem;
+            color: var(--muted);
+            font-weight: 300;
+            margin-top: 5px;
+        }
+
+        /* Priority dots */
+        .priority-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .priority-opt {
+            position: relative;
+        }
+
+        .priority-opt input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+        }
+
+        .priority-opt label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: .82rem;
+            letter-spacing: .04em;
+            text-transform: none;
+            color: var(--muted);
+            transition: border-color .2s, color .2s, background .2s;
+            margin-bottom: 0;
+        }
+
+        .priority-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+
+        .dot-low    { background: #3db87a; }
+        .dot-medium { background: var(--warn); }
+        .dot-high   { background: var(--danger); }
+
+        .priority-opt input:checked + label {
+            border-color: var(--accent-mid);
+            background: var(--accent-dim);
+            color: var(--text);
+        }
+
+        .priority-opt label:hover {
+            border-color: var(--border-2);
+            color: var(--text);
+        }
+
+        /* Divider */
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 28px 0;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-submit {
+            flex: 1;
+            padding: 12px;
+            background: var(--accent);
+            color: #07090d;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity .2s, transform .15s, box-shadow .2s;
+            box-shadow: 0 4px 20px rgba(0,217,163,.18);
+        }
+
+        .btn-submit svg { width: 14px; height: 14px; stroke: #07090d; }
+
+        .btn-submit:hover {
+            opacity: .9;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 26px rgba(0,217,163,.28);
+        }
+
+        .btn-cancel {
+            padding: 12px 20px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--muted);
+            font-family: 'Epilogue', sans-serif;
+            font-size: .875rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            transition: color .2s, border-color .2s;
+        }
+
+        .btn-cancel:hover {
+            color: var(--text);
+            border-color: var(--border-2);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-mark">
+            <svg fill="none" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+        </div>
+        <span class="brand-name">TaskFlow</span>
+    </div>
+
+    <span class="nav-label">Navigation</span>
+
+    <a href="/" class="nav-item">
+        <svg fill="none" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        Dashboard
+    </a>
+
+    <a href="/ajouter/" class="nav-item active">
+        <svg fill="none" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        Nouvelle tâche
+    </a>
+
+    <div class="sidebar-footer">
+        <a href="/logout/" class="btn-logout">
+            <svg fill="none" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            Déconnexion
+        </a>
+    </div>
+</aside>
+
+<!-- ── Main ── -->
+<main class="main">
+    <div class="form-container">
+
+        <a href="/" class="back-link">
+            <svg fill="none" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Retour au dashboard
+        </a>
+
+        <h1>Nouvelle tâche</h1>
+        <p class="sub">Remplissez les détails ci-dessous pour créer une tâche.</p>
+
+        <div class="card">
+            <form method="POST" novalidate>
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="id_titre">Titre <span style="color:var(--danger)">*</span></label>
+                    <input type="text" id="id_titre" name="titre"
+                           placeholder="ex. Rédiger le rapport final" autofocus>
+                    <p class="hint">Soyez précis et concis.</p>
+                </div>
+
+                <div class="field">
+                    <label for="id_description">Description</label>
+                    <textarea id="id_description" name="description"
+                              placeholder="Détails supplémentaires sur cette tâche…"></textarea>
+                </div>
+
+                <div class="field">
+                    <label>Priorité</label>
+                    <div class="priority-grid">
+                        <div class="priority-opt">
+                            <input type="radio" name="priorite" id="p_low" value="basse" checked>
+                            <label for="p_low">
+                                <span class="priority-dot dot-low"></span> Basse
+                            </label>
+                        </div>
+                        <div class="priority-opt">
+                            <input type="radio" name="priorite" id="p_med" value="moyenne">
+                            <label for="p_med">
+                                <span class="priority-dot dot-medium"></span> Moyenne
+                            </label>
+                        </div>
+                        <div class="priority-opt">
+                            <input type="radio" name="priorite" id="p_high" value="haute">
+                            <label for="p_high">
+                                <span class="priority-dot dot-high"></span> Haute
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="id_statut">Statut</label>
+                    <select id="id_statut" name="statut">
+                        <option value="à faire">À faire</option>
+                        <option value="en cours">En cours</option>
+                        <option value="terminé">Terminé</option>
+                    </select>
+                </div>
+
+                <hr class="divider">
+
+                <div class="actions">
+                    <button type="submit" class="btn-submit">
+                        <svg fill="none" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        Créer la tâche
+                    </button>
+                    <a href="/" class="btn-cancel">Annuler</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</main>
+
+</body>
+</html>

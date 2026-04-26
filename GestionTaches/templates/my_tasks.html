@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My tasks — TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        {% include 'partials/admin_styles.html' %}
+
+        .task-list { display: flex; flex-direction: column; gap: 10px; list-style: none; }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            text-decoration: none;
+            color: inherit;
+            transition: border-color .2s, background .2s;
+        }
+        .task-item:hover { border-color: var(--border-2); background: var(--surface-2); }
+
+        .task-info { flex: 1; min-width: 0; }
+        .task-name { font-size: .9rem; font-weight: 400; }
+        .task-project-tag { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-size: .72rem; color: var(--muted); font-weight: 300; }
+        .task-project-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+        .task-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+
+{% include 'partials/user_sidebar.html' with active_nav='tasks' %}
+
+<main class="main">
+    <div class="page-header">
+        <div>
+            <h1>My tasks</h1>
+            <p>Tasks you are assigned to.</p>
+        </div>
+    </div>
+
+    <form method="GET" class="toolbar">
+        <div class="search-box">
+            <svg fill="none" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" name="q" value="{{ query }}" placeholder="Search tasks…">
+        </div>
+        <select name="sort" class="sort-select" onchange="this.form.submit()">
+            <option value="titre" {% if sort == 'titre' %}selected{% endif %}>Sort: Title</option>
+            <option value="priorite" {% if sort == 'priorite' %}selected{% endif %}>Sort: Priority</option>
+            <option value="statut" {% if sort == 'statut' %}selected{% endif %}>Sort: Status</option>
+            <option value="-date_creation" {% if sort == '-date_creation' %}selected{% endif %}>Sort: Newest</option>
+        </select>
+        <button type="submit" class="btn-ghost">Apply</button>
+    </form>
+
+    {% if taches %}
+    <div class="task-list">
+        {% for tache in taches %}
+        <a href="{% url 'my_task_detail' tache.pk %}" class="task-item">
+            <div class="task-info">
+                <p class="task-name">{{ tache.titre }}</p>
+                {% if tache.projet %}
+                <span class="task-project-tag">
+                    <span class="task-project-dot" style="background: {{ tache.projet.couleur|default:'#5a6a7e' }};"></span>
+                    {{ tache.projet.nom }}
+                </span>
+                {% endif %}
+            </div>
+            <div class="task-meta">
+                {% if tache.priorite == 'haute' %}<span class="badge badge-high">High</span>
+                {% elif tache.priorite == 'moyenne' %}<span class="badge badge-medium">Medium</span>
+                {% elif tache.priorite == 'basse' %}<span class="badge badge-low">Low</span>{% endif %}
+
+                {% if tache.statut == 'terminee' %}<span class="badge badge-done">Done</span>
+                {% elif tache.statut == 'en_cours' %}<span class="badge badge-progress">In progress</span>
+                {% else %}<span class="badge badge-todo">To do</span>{% endif %}
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+        <svg fill="none" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        <p>No tasks assigned to you.</p>
+    </div>
+    {% endif %}
+</main>
+
+</body>
+</html>

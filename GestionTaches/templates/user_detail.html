@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ target.username }} — TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        {% include 'partials/admin_styles.html' %}
+
+        .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); text-decoration: none; margin-bottom: 20px; }
+        .back-link:hover { color: var(--text); }
+        .back-link svg { width: 14px; height: 14px; stroke: currentColor; }
+
+        .detail-header { margin-bottom: 28px; }
+        .detail-header h1 { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; margin-bottom: 6px; }
+        .detail-header p { font-size: .9rem; color: var(--muted); font-weight: 300; }
+
+        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 16px; max-width: 640px; }
+        .panel h2 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 600; margin-bottom: 14px; }
+
+        .form-row { margin-bottom: 14px; }
+        .field-label { font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: block; }
+        .text-input { width: 100%; padding: 10px 13px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'Epilogue', sans-serif; font-size: .88rem; font-weight: 300; outline: none; }
+        .text-input:focus { border-color: var(--accent); }
+
+        .mini-btn { padding: 8px 14px; background: var(--accent-dim); border: 1px solid var(--accent-mid); border-radius: 8px; color: var(--accent); font-family: 'Syne', sans-serif; font-size: .8rem; cursor: pointer; }
+        .mini-btn:hover { background: var(--accent); color: #07090d; }
+
+        .task-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; font-size: .85rem; text-decoration: none; color: var(--text); }
+        .task-row:hover { border-color: var(--border-2); }
+
+        .btn-danger { padding: 10px 16px; background: transparent; border: 1px solid rgba(240,96,96,.3); border-radius: 10px; color: var(--danger); font-family: 'Syne', sans-serif; font-size: .85rem; font-weight: 500; cursor: pointer; }
+        .btn-danger:hover { background: rgba(240,96,96,.08); }
+    </style>
+</head>
+<body>
+
+{% include 'partials/admin_sidebar.html' with active_nav='users' %}
+
+<main class="main">
+
+    <a href="{% url 'users_list' %}" class="back-link">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Back to users
+    </a>
+
+    <div class="detail-header">
+        <h1>{{ target.username }}</h1>
+        <p>{{ target.email|default:"No email." }}</p>
+        <div style="margin-top: 10px;">
+            {% if target.is_active %}<span class="badge badge-done">Active</span>{% else %}<span class="badge badge-paused">Inactive</span>{% endif %}
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Profile</h2>
+        <form method="POST" action="{% url 'update_user' target.pk %}">
+            {% csrf_token %}
+            <div class="form-row">
+                <label class="field-label">Username</label>
+                <input type="text" name="username" value="{{ target.username }}" class="text-input">
+            </div>
+            <div class="form-row">
+                <label class="field-label">Email</label>
+                <input type="email" name="email" value="{{ target.email }}" class="text-input">
+            </div>
+            <button type="submit" class="mini-btn">Save profile</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Status</h2>
+        {% if target.pk == request.user.pk %}
+            <p style="color: var(--muted); font-size: .82rem; font-weight: 300;">You cannot change your own status.</p>
+        {% else %}
+        <form method="POST" action="{% url 'update_user_status' target.pk %}">
+            {% csrf_token %}
+            <div class="form-row">
+                <label class="field-label">Account status</label>
+                <select name="status" class="text-input">
+                    <option value="active" {% if target.is_active %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if not target.is_active %}selected{% endif %}>Inactive</option>
+                </select>
+                <p style="font-size: .72rem; color: var(--muted); margin-top: 6px; font-weight: 300;">Inactive users cannot sign in.</p>
+            </div>
+            <button type="submit" class="mini-btn">Update status</button>
+        </form>
+        {% endif %}
+    </div>
+
+<div class="panel">
+        <h2>Assigned tasks ({{ taches.count }})</h2>
+        {% if taches %}
+            {% for tache in taches %}
+            <a href="{% url 'task_detail' tache.pk %}" class="task-row">
+                <span style="flex: 1;">{{ tache.titre }}</span>
+                {% if tache.statut == 'terminee' %}<span class="badge badge-done">Done</span>
+                {% elif tache.statut == 'en_cours' %}<span class="badge badge-progress">In progress</span>
+                {% else %}<span class="badge badge-todo">To do</span>{% endif %}
+            </a>
+            {% endfor %}
+        {% else %}
+            <p style="color: var(--muted); font-size: .82rem; font-weight: 300;">No tasks assigned.</p>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); max-width: 640px;">
+        {% if target.pk != request.user.pk %}
+        <form method="POST" action="{% url 'delete_user' target.pk %}" onsubmit="return confirm('Delete this user?');">
+            {% csrf_token %}
+            <button type="submit" class="btn-danger">Delete user</button>
+        </form>
+        {% else %}
+        <p style="color: var(--muted); font-size: .8rem; font-weight: 300;">You cannot delete your own account.</p>
+        {% endif %}
+    </div>
+</main>
+
+</body>
+</html>

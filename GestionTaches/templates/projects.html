@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects — TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        {% include 'partials/admin_styles.html' %}
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+        }
+
+        .project-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            text-decoration: none;
+            display: block;
+            transition: border-color .2s, background .2s, transform .15s;
+        }
+        .project-card:hover { border-color: var(--border-2); background: var(--surface-2); transform: translateY(-2px); }
+
+        .project-color-bar { width: 40px; height: 4px; border-radius: 2px; margin-bottom: 14px; }
+        .project-name { font-family: 'Syne', sans-serif; font-size: .95rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .project-desc { font-size: .8rem; font-weight: 300; color: var(--muted); line-height: 1.5; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .project-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .project-task-count { font-size: .75rem; color: var(--muted); font-weight: 300; }
+    </style>
+</head>
+<body>
+
+{% include 'partials/admin_sidebar.html' with active_nav='projects' %}
+
+<main class="main">
+    <div class="page-header">
+        <div>
+            <h1>Projects</h1>
+            <p>Browse, search and sort all projects.</p>
+        </div>
+        <a href="{% url 'ajouter_projet' %}" class="btn-add">
+            <svg fill="none" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            Add project
+        </a>
+    </div>
+
+    <form method="GET" class="toolbar">
+        <div class="search-box">
+            <svg fill="none" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" name="q" value="{{ query }}" placeholder="Search projects…">
+        </div>
+        <select name="sort" class="sort-select" onchange="this.form.submit()">
+            <option value="nom" {% if sort == 'nom' %}selected{% endif %}>Sort: Name</option>
+            <option value="priorite" {% if sort == 'priorite' %}selected{% endif %}>Sort: Priority</option>
+            <option value="couleur" {% if sort == 'couleur' %}selected{% endif %}>Sort: Color</option>
+            <option value="statut" {% if sort == 'statut' %}selected{% endif %}>Sort: Status</option>
+            <option value="-date_creation" {% if sort == '-date_creation' %}selected{% endif %}>Sort: Newest</option>
+        </select>
+        <button type="submit" class="btn-ghost">Apply</button>
+    </form>
+
+    {% if projets %}
+    <div class="project-grid">
+        {% for projet in projets %}
+        <a href="{% url 'project_detail' projet.pk %}" class="project-card">
+            <div class="project-color-bar" style="background: {{ projet.couleur|default:'#00d9a3' }};"></div>
+            <p class="project-name">{{ projet.nom }}</p>
+            <p class="project-desc">{{ projet.description|default:"No description." }}</p>
+            <div class="project-meta">
+                <span class="project-task-count">{{ projet.taches.count }} task{{ projet.taches.count|pluralize }}</span>
+                {% if projet.statut == 'terminé' %}<span class="badge badge-done">Completed</span>
+                {% elif projet.statut == 'en cours' %}<span class="badge badge-progress">In progress</span>
+                {% elif projet.statut == 'en pause' %}<span class="badge badge-paused">Paused</span>
+                {% else %}<span class="badge badge-todo">Planned</span>{% endif %}
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+        <svg fill="none" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+        </svg>
+        <p>No projects found.</p>
+    </div>
+    {% endif %}
+</main>
+
+</body>
+</html>

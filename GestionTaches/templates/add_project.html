@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New project — TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:         #07090d;
+            --surface:    #0f1318;
+            --surface-2:  #161b22;
+            --border:     #1e2530;
+            --border-2:   #2a3344;
+            --accent:     #00d9a3;
+            --accent-dim: rgba(0,217,163,.12);
+            --accent-mid: rgba(0,217,163,.25);
+            --text:       #dce6f0;
+            --muted:      #5a6a7e;
+            --danger:     #f06060;
+            --warn:       #f0a430;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            font-family: 'Epilogue', sans-serif;
+            color: var(--text);
+            display: flex;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(ellipse 50% 60% at 75% 20%, rgba(0,217,163,.05) 0%, transparent 65%),
+                radial-gradient(ellipse 40% 50% at 15% 80%, rgba(0,90,200,.04) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        /* ─── Sidebar ─── */
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 28px 0;
+            position: sticky;
+            top: 0;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 22px 30px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .brand-mark {
+            width: 34px; height: 34px;
+            background: var(--accent-dim);
+            border: 1px solid var(--accent-mid);
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .brand-mark svg { width: 16px; height: 16px; stroke: var(--accent); }
+
+        .brand-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .nav-label {
+            font-size: .68rem;
+            font-weight: 500;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 0 22px;
+            margin-bottom: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 22px;
+            font-size: .875rem;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color .2s, background .2s;
+            position: relative;
+        }
+
+        .nav-item svg { width: 15px; height: 15px; stroke: currentColor; flex-shrink: 0; }
+        .nav-item:hover { color: var(--text); background: var(--surface-2); }
+
+        .nav-item.active {
+            color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 4px; bottom: 4px;
+            width: 3px;
+            background: var(--accent);
+            border-radius: 0 3px 3px 0;
+        }
+
+        .nav-section-gap { margin-top: 18px; }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 20px 22px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-logout {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 12px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--muted);
+            font-family: 'Epilogue', sans-serif;
+            font-size: .85rem;
+            text-decoration: none;
+            width: 100%;
+            cursor: pointer;
+            transition: color .2s, border-color .2s, background .2s;
+        }
+
+        .btn-logout svg { width: 14px; height: 14px; stroke: currentColor; }
+
+        .btn-logout:hover {
+            color: var(--danger);
+            border-color: rgba(240,96,96,.3);
+            background: rgba(240,96,96,.06);
+        }
+
+        /* ─── Main ─── */
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            padding: 60px 48px;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 540px;
+            animation: up .4s ease both;
+        }
+
+        @keyframes up {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .82rem;
+            color: var(--muted);
+            text-decoration: none;
+            margin-bottom: 32px;
+            transition: color .2s;
+        }
+
+        .back-link svg { width: 14px; height: 14px; stroke: currentColor; }
+        .back-link:hover { color: var(--text); }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -.03em;
+            margin-bottom: 8px;
+        }
+
+        .sub {
+            font-size: .875rem;
+            font-weight: 300;
+            color: var(--muted);
+            margin-bottom: 36px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px 32px;
+        }
+
+        /* ─── Fields ─── */
+        .field { margin-bottom: 22px; }
+
+        label {
+            display: block;
+            font-size: .72rem;
+            font-weight: 500;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'Epilogue', sans-serif;
+            font-size: .9rem;
+            font-weight: 300;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        input[type="text"]  { padding: 11px 14px; }
+        input[type="date"]  { padding: 11px 14px; color-scheme: dark; }
+        textarea            { padding: 11px 14px; resize: vertical; min-height: 90px; }
+        select {
+            padding: 11px 14px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6a7e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+        }
+
+        input::placeholder,
+        textarea::placeholder { color: var(--muted); opacity: .55; }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+
+        .hint {
+            font-size: .76rem;
+            color: var(--muted);
+            font-weight: 300;
+            margin-top: 5px;
+        }
+
+        /* Two-column date row */
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        /* Color picker for project */
+        .color-grid {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .color-opt { position: relative; }
+
+        .color-opt input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+        }
+
+        .color-opt label {
+            display: block;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform .15s, border-color .15s;
+            margin-bottom: 0;
+            text-transform: none;
+            letter-spacing: 0;
+            font-size: 0;
+        }
+
+        .color-opt input:checked + label {
+            border-color: var(--text);
+            transform: scale(1.15);
+        }
+
+        .color-opt label:hover { transform: scale(1.1); }
+
+        /* Priority grid */
+        .priority-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .priority-opt { position: relative; }
+
+        .priority-opt input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+        }
+
+        .priority-opt label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: .82rem;
+            letter-spacing: .04em;
+            text-transform: none;
+            color: var(--muted);
+            transition: border-color .2s, color .2s, background .2s;
+            margin-bottom: 0;
+        }
+
+        .priority-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dot-low    { background: #3db87a; }
+        .dot-medium { background: var(--warn); }
+        .dot-high   { background: var(--danger); }
+
+        .priority-opt input:checked + label {
+            border-color: var(--accent-mid);
+            background: var(--accent-dim);
+            color: var(--text);
+        }
+
+        .priority-opt label:hover { border-color: var(--border-2); color: var(--text); }
+
+        /* Divider */
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 28px 0;
+        }
+
+        /* Actions */
+        .actions { display: flex; gap: 12px; }
+
+        .btn-submit {
+            flex: 1;
+            padding: 12px;
+            background: var(--accent);
+            color: #07090d;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity .2s, transform .15s, box-shadow .2s;
+            box-shadow: 0 4px 20px rgba(0,217,163,.18);
+        }
+
+        .btn-submit svg { width: 14px; height: 14px; stroke: #07090d; }
+
+        .btn-submit:hover {
+            opacity: .9;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 26px rgba(0,217,163,.28);
+        }
+
+        .btn-cancel {
+            padding: 12px 20px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--muted);
+            font-family: 'Epilogue', sans-serif;
+            font-size: .875rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            transition: color .2s, border-color .2s;
+        }
+
+        .btn-cancel:hover { color: var(--text); border-color: var(--border-2); }
+    </style>
+</head>
+<body>
+
+{% include 'partials/admin_sidebar.html' with active_nav='add_project' %}
+
+<!-- ── Main ── -->
+<main class="main">
+    <div class="form-container">
+
+        <a href="{% url 'projects_list' %}" class="back-link">
+            <svg fill="none" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Back to projects
+        </a>
+
+        <h1>New project</h1>
+        <p class="sub">Organize your tasks within a structured project.</p>
+
+        <div class="card">
+            <form method="POST" novalidate>
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="id_nom">Project name <span style="color:var(--danger)">*</span></label>
+                    <input type="text" id="id_nom" name="nom"
+                           placeholder="e.g. Website redesign" autofocus>
+                    <p class="hint">Pick a clear and memorable name.</p>
+                </div>
+
+                <div class="field">
+                    <label for="id_description">Description</label>
+                    <textarea id="id_description" name="description"
+                              placeholder="Goals, context, scope of the project…"></textarea>
+                </div>
+
+                <div class="field">
+                    <label>Project color</label>
+                    <div class="color-grid">
+                        <div class="color-opt">
+                            <input type="radio" name="couleur" id="c1" value="#00d9a3" checked>
+                            <label for="c1" style="background:#00d9a3;" title="Teal">Teal</label>
+                        </div>
+                        <div class="color-opt">
+                            <input type="radio" name="couleur" id="c2" value="#4f8ef7">
+                            <label for="c2" style="background:#4f8ef7;" title="Blue">Blue</label>
+                        </div>
+                        <div class="color-opt">
+                            <input type="radio" name="couleur" id="c3" value="#a78bfa">
+                            <label for="c3" style="background:#a78bfa;" title="Purple">Purple</label>
+                        </div>
+                        <div class="color-opt">
+                            <input type="radio" name="couleur" id="c4" value="#f0a430">
+                            <label for="c4" style="background:#f0a430;" title="Orange">Orange</label>
+                        </div>
+                        <div class="color-opt">
+                            <input type="radio" name="couleur" id="c5" value="#f06060">
+                            <label for="c5" style="background:#f06060;" title="Red">Red</label>
+                        </div>
+                        <div class="color-opt">
+                            <input type="radio" name="couleur" id="c6" value="#ec4899">
+                            <label for="c6" style="background:#ec4899;" title="Pink">Pink</label>
+                        </div>
+                        <div class="color-opt">
+                            <input type="radio" name="couleur" id="c7" value="#3db87a">
+                            <label for="c7" style="background:#3db87a;" title="Green">Green</label>
+                        </div>
+                        <div class="color-opt">
+                            <input type="radio" name="couleur" id="c8" value="#5a6a7e">
+                            <label for="c8" style="background:#5a6a7e;" title="Gray">Gray</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Priority</label>
+                    <div class="priority-grid">
+                        <div class="priority-opt">
+                            <input type="radio" name="priorite" id="p_low" value="basse" checked>
+                            <label for="p_low">
+                                <span class="priority-dot dot-low"></span> Low
+                            </label>
+                        </div>
+                        <div class="priority-opt">
+                            <input type="radio" name="priorite" id="p_med" value="moyenne">
+                            <label for="p_med">
+                                <span class="priority-dot dot-medium"></span> Medium
+                            </label>
+                        </div>
+                        <div class="priority-opt">
+                            <input type="radio" name="priorite" id="p_high" value="haute">
+                            <label for="p_high">
+                                <span class="priority-dot dot-high"></span> High
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Project dates</label>
+                    <div class="field-row">
+                        <div>
+                            <label for="id_date_debut" style="font-size:.7rem;">Start</label>
+                            <input type="date" id="id_date_debut" name="date_debut">
+                        </div>
+                        <div>
+                            <label for="id_date_fin" style="font-size:.7rem;">Expected end</label>
+                            <input type="date" id="id_date_fin" name="date_fin">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="id_statut">Status</label>
+                    <select id="id_statut" name="statut">
+                        <option value="planifié">Planned</option>
+                        <option value="en cours">In progress</option>
+                        <option value="en pause">Paused</option>
+                        <option value="terminé">Completed</option>
+                    </select>
+                </div>
+
+                <hr class="divider">
+
+                <div class="actions">
+                    <button type="submit" class="btn-submit">
+                        <svg fill="none" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                        </svg>
+                        Create project
+                    </button>
+                    <a href="{% url 'projects_list' %}" class="btn-cancel">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+</main>
+
+</body>
+</html>

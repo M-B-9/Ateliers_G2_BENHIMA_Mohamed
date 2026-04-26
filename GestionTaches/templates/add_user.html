@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New user — TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        {% include 'partials/admin_styles.html' %}
+
+        .main { flex: 1; display: flex; align-items: flex-start; padding: 60px 48px; max-width: none; }
+
+        .form-container { width: 100%; max-width: 520px; }
+
+        .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); text-decoration: none; margin-bottom: 32px; }
+        .back-link:hover { color: var(--text); }
+        .back-link svg { width: 14px; height: 14px; stroke: currentColor; }
+
+        h1 { font-family: 'Syne', sans-serif; font-size: 1.9rem; font-weight: 700; letter-spacing: -.03em; margin-bottom: 8px; }
+        .sub { font-size: .875rem; font-weight: 300; color: var(--muted); margin-bottom: 36px; }
+
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px 32px; }
+
+        .field { margin-bottom: 22px; }
+        .field label { display: block; font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 11px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'Epilogue', sans-serif;
+            font-size: .9rem;
+            font-weight: 300;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        input::placeholder { color: var(--muted); opacity: .55; }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+
+        .hint { font-size: .76rem; color: var(--muted); font-weight: 300; margin-top: 5px; }
+
+        .divider { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+
+        .actions { display: flex; gap: 12px; }
+        .btn-submit { flex: 1; padding: 12px; background: var(--accent); color: #07090d; border: none; border-radius: 10px; font-family: 'Syne', sans-serif; font-size: .9rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 20px rgba(0,217,163,.18); }
+        .btn-submit:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 8px 26px rgba(0,217,163,.28); }
+        .btn-submit svg { width: 14px; height: 14px; stroke: #07090d; }
+        .btn-cancel { padding: 12px 20px; background: transparent; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); font-family: 'Epilogue', sans-serif; font-size: .875rem; text-decoration: none; display: flex; align-items: center; }
+        .btn-cancel:hover { color: var(--text); border-color: var(--border-2); }
+
+        .error-box { background: rgba(240,96,96,.08); border: 1px solid rgba(240,96,96,.25); border-radius: 8px; padding: 10px 13px; font-size: .83rem; color: var(--danger); margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+{% include 'partials/admin_sidebar.html' with active_nav='add_user' %}
+
+<main class="main">
+    <div class="form-container">
+
+        <a href="{% url 'users_list' %}" class="back-link">
+            <svg fill="none" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Back to users
+        </a>
+
+        <h1>New user</h1>
+        <p class="sub">Create a new user account.</p>
+
+        <div class="card">
+            {% if error %}<div class="error-box">{{ error }}</div>{% endif %}
+
+            <form method="POST" novalidate>
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="id_username">Username <span style="color:var(--danger)">*</span></label>
+                    <input type="text" id="id_username" name="username" value="{{ username|default:'' }}"
+                           placeholder="e.g. john" autofocus>
+                    <p class="hint">Must be unique.</p>
+                </div>
+
+                <div class="field">
+                    <label for="id_email">Email</label>
+                    <input type="email" id="id_email" name="email" value="{{ email|default:'' }}"
+                           placeholder="user@example.com">
+                </div>
+
+                <div class="field">
+                    <label for="id_password">Password <span style="color:var(--danger)">*</span></label>
+                    <input type="password" id="id_password" name="password" placeholder="••••••••">
+                </div>
+
+                <hr class="divider">
+
+                <div class="actions">
+                    <button type="submit" class="btn-submit">
+                        <svg fill="none" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        Create user
+                    </button>
+                    <a href="{% url 'users_list' %}" class="btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</main>
+
+</body>
+</html>

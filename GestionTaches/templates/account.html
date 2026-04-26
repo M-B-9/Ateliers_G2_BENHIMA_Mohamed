@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account — TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        {% include 'partials/admin_styles.html' %}
+
+        .detail-header { margin-bottom: 28px; }
+        .detail-header h1 { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; margin-bottom: 6px; }
+        .detail-header p { font-size: .9rem; color: var(--muted); font-weight: 300; }
+
+        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 16px; max-width: 640px; }
+        .panel h2 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 600; margin-bottom: 14px; }
+
+        .form-row { margin-bottom: 14px; }
+        .field-label { font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: block; }
+
+        .text-input { width: 100%; padding: 10px 13px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'Epilogue', sans-serif; font-size: .88rem; font-weight: 300; outline: none; }
+        .text-input:focus { border-color: var(--accent); }
+
+        .mini-btn { padding: 8px 14px; background: var(--accent-dim); border: 1px solid var(--accent-mid); border-radius: 8px; color: var(--accent); font-family: 'Syne', sans-serif; font-size: .8rem; cursor: pointer; }
+        .mini-btn:hover { background: var(--accent); color: #07090d; }
+
+        .error-box { background: rgba(240,96,96,.08); border: 1px solid rgba(240,96,96,.25); border-radius: 8px; padding: 10px 13px; font-size: .83rem; color: var(--danger); margin-bottom: 14px; }
+        .hint { font-size: .72rem; color: var(--muted); margin-top: 6px; font-weight: 300; }
+    </style>
+</head>
+<body>
+
+{% include 'partials/user_sidebar.html' with active_nav='account' %}
+
+<main class="main">
+
+    <div class="detail-header">
+        <h1>My account</h1>
+        <p>View and update your personal information.</p>
+        <div style="margin-top: 10px;">
+            {% if target.is_active %}<span class="badge badge-done">Active</span>{% else %}<span class="badge badge-paused">Inactive</span>{% endif %}
+        </div>
+    </div>
+
+    {% if error %}<div class="error-box" style="max-width: 640px;">{{ error }}</div>{% endif %}
+
+    <div class="panel">
+        <h2>Profile</h2>
+        <form method="POST" action="{% url 'update_account' %}">
+            {% csrf_token %}
+            <div class="form-row">
+                <label class="field-label">Username</label>
+                <input type="text" name="username" value="{{ target.username }}" class="text-input">
+            </div>
+            <div class="form-row">
+                <label class="field-label">Email</label>
+                <input type="email" name="email" value="{{ target.email }}" class="text-input">
+            </div>
+            <button type="submit" class="mini-btn">Save profile</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Password</h2>
+        <form method="POST" action="{% url 'update_account_password' %}">
+            {% csrf_token %}
+            <div class="form-row">
+                <label class="field-label">New password</label>
+                <input type="password" name="password" class="text-input" placeholder="••••••••">
+            </div>
+            <button type="submit" class="mini-btn">Update password</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Status</h2>
+        <form method="POST" action="{% url 'update_account_status' %}" onsubmit="return (this.status.value === 'active') || confirm('Setting your account to Inactive will log you out and prevent you from signing back in until an admin reactivates it. Continue?');">
+            {% csrf_token %}
+            <div class="form-row">
+                <label class="field-label">Account status</label>
+                <select name="status" class="text-input">
+                    <option value="active" {% if target.is_active %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if not target.is_active %}selected{% endif %}>Inactive</option>
+                </select>
+                <p class="hint">Setting this to Inactive will log you out.</p>
+            </div>
+            <button type="submit" class="mini-btn">Update status</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Info</h2>
+        <p style="font-size: .82rem; color: var(--muted); font-weight: 300; line-height: 1.8;">
+            <strong style="color: var(--text); font-weight: 500;">Joined:</strong> {{ target.date_joined|date:"M d, Y" }}<br>
+            {% if target.last_login %}<strong style="color: var(--text); font-weight: 500;">Last sign-in:</strong> {{ target.last_login|date:"M d, Y H:i" }}<br>{% endif %}
+        </p>
+    </div>
+</main>
+
+</body>
+</html>

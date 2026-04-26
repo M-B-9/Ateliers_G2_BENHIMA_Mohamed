@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ tache.titre }} — TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        {% include 'partials/admin_styles.html' %}
+
+        .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); text-decoration: none; margin-bottom: 20px; }
+        .back-link:hover { color: var(--text); }
+        .back-link svg { width: 14px; height: 14px; stroke: currentColor; }
+
+        .detail-header { margin-bottom: 28px; }
+        .detail-header h1 { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; margin-bottom: 6px; }
+        .detail-header p { font-size: .9rem; color: var(--muted); font-weight: 300; }
+        .meta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+        @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 16px; }
+        .panel h2 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 600; margin-bottom: 14px; }
+
+        .form-row { margin-bottom: 14px; }
+        .field-label { font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: block; }
+
+        .text-input, .select-input, .textarea-input {
+            width: 100%;
+            padding: 10px 13px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'Epilogue', sans-serif;
+            font-size: .88rem;
+            font-weight: 300;
+            outline: none;
+        }
+        .textarea-input { resize: vertical; min-height: 80px; }
+        .select-input { cursor: pointer; appearance: none; padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6a7e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+        .text-input:focus, .select-input:focus, .textarea-input:focus { border-color: var(--accent); }
+
+        .mini-btn { padding: 8px 14px; background: var(--accent-dim); border: 1px solid var(--accent-mid); border-radius: 8px; color: var(--accent); font-family: 'Syne', sans-serif; font-size: .8rem; cursor: pointer; }
+        .mini-btn:hover { background: var(--accent); color: #07090d; }
+
+        .user-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; font-size: .78rem; color: var(--text); margin: 0 6px 6px 0; }
+    </style>
+</head>
+<body>
+
+{% include 'partials/user_sidebar.html' with active_nav='tasks' %}
+
+<main class="main">
+
+    <a href="{% url 'my_tasks' %}" class="back-link">
+        <svg fill="none" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Back to my tasks
+    </a>
+
+    <div class="detail-header">
+        <h1>{{ tache.titre }}</h1>
+        <p>{{ tache.description|default:"No description." }}</p>
+        <div class="meta-row">
+            {% if tache.priorite == 'haute' %}<span class="badge badge-high">High</span>
+            {% elif tache.priorite == 'moyenne' %}<span class="badge badge-medium">Medium</span>
+            {% elif tache.priorite == 'basse' %}<span class="badge badge-low">Low</span>{% endif %}
+
+            {% if tache.statut == 'terminee' %}<span class="badge badge-done">Done</span>
+            {% elif tache.statut == 'en_cours' %}<span class="badge badge-progress">In progress</span>
+            {% else %}<span class="badge badge-todo">To do</span>{% endif %}
+        </div>
+    </div>
+
+    <div class="grid-2">
+
+        <div>
+            <div class="panel">
+                <h2>Edit task</h2>
+                <form method="POST" action="{% url 'update_my_task' tache.pk %}">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <label class="field-label">Title</label>
+                        <input type="text" name="titre" value="{{ tache.titre }}" class="text-input">
+                    </div>
+                    <div class="form-row">
+                        <label class="field-label">Description</label>
+                        <textarea name="description" class="textarea-input">{{ tache.description }}</textarea>
+                    </div>
+                    <div class="form-row">
+                        <label class="field-label">Priority</label>
+                        <select name="priorite" class="select-input">
+                            {% for value, label in priorite_choices %}
+                            <option value="{{ value }}" {% if tache.priorite == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label class="field-label">Status</label>
+                        <select name="statut" class="select-input">
+                            {% for value, label in statut_choices %}
+                            <option value="{{ value }}" {% if tache.statut == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="mini-btn">Save changes</button>
+                </form>
+            </div>
+        </div>
+
+        <div>
+            <div class="panel">
+                <h2>Assigned users</h2>
+                {% if assignes %}
+                    {% for u in assignes %}
+                        <span class="user-chip">{{ u.username }}</span>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: var(--muted); font-size: .82rem; font-weight: 300;">No one assigned.</p>
+                {% endif %}
+            </div>
+
+            <div class="panel">
+                <h2>Info</h2>
+                <p style="font-size: .82rem; color: var(--muted); font-weight: 300; line-height: 1.8;">
+                    <strong style="color: var(--text); font-weight: 500;">Created:</strong> {{ tache.date_creation|date:"M d, Y" }}<br>
+                    {% if tache.date_echeance %}<strong style="color: var(--text); font-weight: 500;">Due:</strong> {{ tache.date_echeance|date:"M d, Y" }}<br>{% endif %}
+                    {% if tache.projet %}<strong style="color: var(--text); font-weight: 500;">Project:</strong> {{ tache.projet.nom }}<br>{% endif %}
+                    <strong style="color: var(--text); font-weight: 500;">Owner:</strong> {{ tache.utilisateur.username }}
+                </p>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+</body>
+</html>

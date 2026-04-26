@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users — TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        {% include 'partials/admin_styles.html' %}
+
+        .task-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            text-decoration: none;
+            color: inherit;
+            transition: border-color .2s, background .2s;
+        }
+        .task-item:hover { border-color: var(--border-2); background: var(--surface-2); }
+
+        .task-info { flex: 1; min-width: 0; }
+        .task-name { font-size: .9rem; font-weight: 400; }
+        .task-sub { font-size: .75rem; color: var(--muted); margin-top: 3px; font-weight: 300; }
+    </style>
+</head>
+<body>
+
+{% include 'partials/admin_sidebar.html' with active_nav='users' %}
+
+<main class="main">
+    <div class="page-header">
+        <div>
+            <h1>Users</h1>
+            <p>Browse and manage all users.</p>
+        </div>
+        <a href="{% url 'add_user' %}" class="btn-add">
+            <svg fill="none" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            Add user
+        </a>
+    </div>
+
+    <form method="GET" class="toolbar">
+        <div class="search-box">
+            <svg fill="none" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" name="q" value="{{ query }}" placeholder="Search users…">
+        </div>
+        <button type="submit" class="btn-ghost">Apply</button>
+    </form>
+
+    {% if users %}
+    <div class="task-list">
+        {% for u in users %}
+        <a href="{% url 'user_detail' u.pk %}" class="task-item">
+            <div class="task-info">
+                <p class="task-name">{{ u.username }}</p>
+                {% if u.email %}<p class="task-sub">{{ u.email }}</p>{% endif %}
+            </div>
+            {% if u.is_active %}<span class="badge badge-done">Active</span>{% else %}<span class="badge badge-paused">Inactive</span>{% endif %}
+            <span class="badge badge-todo">{{ u.taches_assignees.count }} task{{ u.taches_assignees.count|pluralize }}</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+        <svg fill="none" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-4-4h-1M9 20H3v-2a4 4 0 014-4h1m4-4a4 4 0 100-8 4 4 0 000 8zm6 0a3 3 0 100-6 3 3 0 000 6z"/>
+        </svg>
+        <p>No users found.</p>
+    </div>
+    {% endif %}
+</main>
+
+</body>
+</html>

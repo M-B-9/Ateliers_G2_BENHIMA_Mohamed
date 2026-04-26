@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — TaskFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:         #07090d;
+            --surface:    #0f1318;
+            --surface-2:  #161b22;
+            --border:     #1e2530;
+            --border-2:   #2a3344;
+            --accent:     #00d9a3;
+            --accent-dim: rgba(0,217,163,.12);
+            --accent-mid: rgba(0,217,163,.25);
+            --text:       #dce6f0;
+            --muted:      #5a6a7e;
+            --danger:     #f06060;
+            --warn:       #f0a430;
+        }
+
+        body { min-height: 100vh; background: var(--bg); font-family: 'Epilogue', sans-serif; color: var(--text); display: flex; }
+
+        .sidebar { width: 240px; min-height: 100vh; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 28px 0; position: sticky; top: 0; flex-shrink: 0; }
+        .brand { display: flex; align-items: center; gap: 10px; padding: 0 22px 30px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+        .brand-mark { width: 34px; height: 34px; background: var(--accent-dim); border: 1px solid var(--accent-mid); border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; }
+        .brand-mark svg { width: 16px; height: 16px; stroke: var(--accent); }
+        .brand-name { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
+        .nav-label { font-size: .68rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 22px; margin-bottom: 8px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 22px; font-size: .875rem; font-weight: 400; color: var(--muted); text-decoration: none; transition: color .2s, background .2s; position: relative; }
+        .nav-item svg { width: 15px; height: 15px; stroke: currentColor; flex-shrink: 0; }
+        .nav-item:hover { color: var(--text); background: var(--surface-2); }
+        .nav-item.active { color: var(--accent); background: var(--accent-dim); }
+        .nav-item.active::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px; background: var(--accent); border-radius: 0 3px 3px 0; }
+        .sidebar-footer { margin-top: auto; padding: 20px 22px 0; border-top: 1px solid var(--border); }
+        .btn-logout { display: flex; align-items: center; gap: 9px; padding: 9px 12px; background: transparent; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); font-family: 'Epilogue', sans-serif; font-size: .85rem; text-decoration: none; width: 100%; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+        .btn-logout svg { width: 14px; height: 14px; stroke: currentColor; }
+        .btn-logout:hover { color: var(--danger); border-color: rgba(240,96,96,.3); background: rgba(240,96,96,.06); }
+
+        .main { flex: 1; padding: 40px 48px; max-width: 900px; animation: up .4s ease both; }
+        @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+        .page-header { margin-bottom: 32px; }
+        .page-header h1 { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; }
+        .page-header p { font-size: .875rem; color: var(--muted); font-weight: 300; margin-top: 4px; }
+
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 32px; }
+        .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+        .stat-label { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+        .stat-value { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; letter-spacing: -.03em; }
+        .stat-value.green  { color: var(--accent); }
+        .stat-value.yellow { color: var(--warn); }
+        .stat-value.blue   { color: #4f8ef7; }
+        .stat-value.dim    { color: var(--text); }
+
+        .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+        .tab-btn { display: flex; align-items: center; gap: 7px; padding: 9px 16px; background: transparent; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: 'Epilogue', sans-serif; font-size: .875rem; font-weight: 400; color: var(--muted); cursor: pointer; transition: color .2s; }
+        .tab-btn svg { width: 14px; height: 14px; stroke: currentColor; }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+        .tab-count { font-size: .68rem; font-weight: 500; background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 20px; color: var(--muted); }
+        .tab-btn.active .tab-count { background: var(--accent-dim); border-color: var(--accent-mid); color: var(--accent); }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+        .project-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-decoration: none; display: block; transition: border-color .2s, background .2s, transform .15s; }
+        .project-card:hover { border-color: var(--border-2); background: var(--surface-2); transform: translateY(-2px); }
+        .project-color-bar { width: 32px; height: 4px; border-radius: 2px; margin-bottom: 14px; }
+        .project-name { font-family: 'Syne', sans-serif; font-size: .95rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .project-desc { font-size: .8rem; font-weight: 300; color: var(--muted); line-height: 1.5; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .project-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .project-task-count { font-size: .75rem; color: var(--muted); font-weight: 300; }
+
+        .task-list { display: flex; flex-direction: column; gap: 10px; list-style: none; }
+        .task-item { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; transition: border-color .2s, background .2s; text-decoration: none; color: inherit; }
+        .task-item:hover { border-color: var(--border-2); background: var(--surface-2); }
+        .task-check { width: 18px; height: 18px; border: 1.5px solid var(--border-2); border-radius: 5px; flex-shrink: 0; display: grid; place-items: center; transition: border-color .2s, background .2s; }
+        .task-check.done { background: var(--accent-dim); border-color: var(--accent-mid); }
+        .task-check svg { display: none; width: 10px; height: 10px; stroke: var(--accent); }
+        .task-check.done svg { display: block; }
+        .task-info { flex: 1; min-width: 0; }
+        .task-name { font-size: .9rem; font-weight: 400; }
+        .task-name.done { text-decoration: line-through; color: var(--muted); }
+        .task-project-tag { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-size: .72rem; color: var(--muted); font-weight: 300; }
+        .task-project-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+        .badge { font-size: .7rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+        .badge-todo     { background: rgba(90,106,126,.14); color: var(--muted);  border: 1px solid rgba(90,106,126,.25); }
+        .badge-progress { background: rgba(240,164,48,.1);  color: var(--warn);   border: 1px solid rgba(240,164,48,.22); }
+        .badge-done     { background: var(--accent-dim);    color: var(--accent); border: 1px solid var(--accent-mid); }
+        .badge-paused   { background: rgba(79,142,247,.1);  color: #4f8ef7;       border: 1px solid rgba(79,142,247,.22); }
+
+        .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+        .empty svg { width: 40px; height: 40px; stroke: var(--border-2); margin: 0 auto 16px; display: block; }
+        .empty p { font-size: .875rem; font-weight: 300; }
+    </style>
+</head>
+<body>
+
+{% include 'partials/user_sidebar.html' with active_nav='dashboard' %}
+
+<main class="main">
+
+    <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Welcome, {{ request.user.username }} — here is your workspace.</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <p class="stat-label">My projects</p>
+            <p class="stat-value blue">{{ projets|length }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">My tasks</p>
+            <p class="stat-value dim">{{ taches|length }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">In progress</p>
+            <p class="stat-value yellow">{{ taches_en_cours }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Completed</p>
+            <p class="stat-value green">{{ taches_terminees }}</p>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('projets', this)">
+            <svg fill="none" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+            </svg>
+            My projects
+            <span class="tab-count">{{ projets|length }}</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('taches', this)">
+            <svg fill="none" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+            My tasks
+            <span class="tab-count">{{ taches|length }}</span>
+        </button>
+    </div>
+
+    <div id="panel-projets" class="tab-panel active">
+        {% if projets %}
+        <div class="project-grid">
+            {% for projet in projets %}
+            <a href="{% url 'my_project_detail' projet.pk %}" class="project-card">
+                <div class="project-color-bar" style="background: {{ projet.couleur|default:'#00d9a3' }};"></div>
+                <p class="project-name">{{ projet.nom }}</p>
+                <p class="project-desc">{{ projet.description|default:"No description." }}</p>
+                <div class="project-meta">
+                    <span class="project-task-count">{{ projet.taches.count }} task{{ projet.taches.count|pluralize }}</span>
+                    {% if projet.statut == 'terminé' %}<span class="badge badge-done">Completed</span>
+                    {% elif projet.statut == 'en cours' %}<span class="badge badge-progress">In progress</span>
+                    {% elif projet.statut == 'en pause' %}<span class="badge badge-paused">Paused</span>
+                    {% else %}<span class="badge badge-todo">Planned</span>{% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">
+            <svg fill="none" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+            </svg>
+            <p>No projects assigned to you.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div id="panel-taches" class="tab-panel">
+        {% if taches %}
+        <div class="task-list">
+            {% for tache in taches %}
+            <a href="{% url 'my_task_detail' tache.pk %}" class="task-item">
+                <div class="task-check {% if tache.statut == 'terminee' %}done{% endif %}">
+                    <svg fill="none" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <div class="task-info">
+                    <p class="task-name {% if tache.statut == 'terminee' %}done{% endif %}">{{ tache.titre }}</p>
+                    {% if tache.projet %}
+                    <span class="task-project-tag">
+                        <span class="task-project-dot" style="background: {{ tache.projet.couleur|default:'#5a6a7e' }};"></span>
+                        {{ tache.projet.nom }}
+                    </span>
+                    {% endif %}
+                </div>
+                {% if tache.statut == 'terminee' %}<span class="badge badge-done">Done</span>
+                {% elif tache.statut == 'en_cours' %}<span class="badge badge-progress">In progress</span>
+                {% else %}<span class="badge badge-todo">To do</span>{% endif %}
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">
+            <svg fill="none" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <p>No tasks assigned to you.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</main>
+
+<script>
+    function switchTab(name, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + name).classList.add('active');
+    }
+</script>
+
+</body>
+</html>
